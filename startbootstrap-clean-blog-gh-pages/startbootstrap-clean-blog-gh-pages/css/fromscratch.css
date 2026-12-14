@@ -1,0 +1,16 @@
+body{
+    background-color: darkcyan;
+}
+html {
+  scroll-behavior: smooth;
+}
+h1{
+    color: coral;
+}
+li{
+    font-family: 'Times New Roman', Times, serif;
+    font-size: medium;
+}
+ul ol {
+    margin-bottom: 20px;
+}

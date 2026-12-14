@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+
+    #status {
+      margin-bottom: 24px;
+      font-size: 1.25rem;
+      font-weight: 500;
+      min-height: 32px;
+      text-align: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 100px);
+      grid-template-rows: repeat(3, 100px);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .cell {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+
+    .cell:hover:not(.taken) {
+      background: #334155;
+      transform: scale(1.03);
+    }
+
+    .cell.taken {
+      cursor: default;
+    }
+
+    .cell.x {
+      color: #38bdf8; /* light blue */
+    }
+
+    .cell.o {
+      color: #f472b6; /* pink */
+    }
+
+    .cell.winner {
+      background: #166534;
+      border-color: #22c55e;
+    }
+
+    button {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background: #2563eb;
+    }
+  </style>
+</head>
+<body>
+  <h1>Tic Tac Toe</h1>
+  <div id="status">Your turn — pick a spot</div>
+
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <button id="restart">Restart Game</button>
+
+  <script>
+    const cells = document.querySelectorAll('.cell');
+    const statusEl = document.getElementById('status');
+    const restartBtn = document.getElementById('restart');
+
+    let board = Array(9).fill(null);
+    let gameOver = false;
+
+    const winPatterns = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+      [0, 4, 8], [2, 4, 6]             // diagonals
+    ];
+
+    function checkWinner() {
+      for (const [a, b, c] of winPatterns) {
+        if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+          return board[a]; // 'X' or 'O'
+        }
+      }
+      return null;
+    }
+
+    function isDraw() {
+      return board.every(cell => cell !== null);
+    }
+
+    function highlightWinner(winner) {
+      for (const [a, b, c] of winPatterns) {
+        if (board[a] === winner && board[b] === winner && board[c] === winner) {
+          cells[a].classList.add('winner');
+          cells[b].classList.add('winner');
+          cells[c].classList.add('winner');
+          break;
+        }
+      }
+    }
+
+    function endGame(message) {
+      gameOver = true;
+      statusEl.textContent = message;
+    }
+
+    function computerMove() {
+      if (gameOver) return;
+
+      // Simple AI: pick a random empty cell
+      const emptyIndexes = board
+        .map((val, idx) => val === null ? idx : null)
+        .filter(idx => idx !== null);
+
+      if (emptyIndexes.length === 0) return;
+
+      const choice = emptyIndexes[Math.floor(Math.random() * emptyIndexes.length)];
+      board[choice] = 'O';
+      cells[choice].textContent = 'O';
+      cells[choice].classList.add('taken', 'o');
+
+      const winner = checkWinner();
+      if (winner) {
+        highlightWinner(winner);
+        endGame(winner === 'X' ? 'You win!' : 'Computer wins!');
+        return;
+      }
+
+      if (isDraw()) {
+        endGame("It's a draw!");
+        return;
+      }
+
+      statusEl.textContent = 'Your turn — pick a spot';
+    }
+
+    function handleClick(e) {
+      const index = Number(e.target.dataset.index);
+
+      if (gameOver || board[index] !== null) return;
+
+      // Player move
+      board[index] = 'X';
+      e.target.textContent = 'X';
+      e.target.classList.add('taken', 'x');
+
+      const winner = checkWinner();
+      if (winner) {
+        highlightWinner(winner);
+        endGame('You win!');
+        return;
+      }
+
+      if (isDraw()) {
+        endGame("It's a draw!");
+        return;
+      }
+
+      statusEl.textContent = 'Computer is thinking...';
+      // Small delay so it feels more natural
+      setTimeout(computerMove, 450);
+    }
+
+    function restartGame() {
+      board = Array(9).fill(null);
+      gameOver = false;
+      statusEl.textContent = 'Your turn — pick a spot';
+
+      cells.forEach(cell => {
+        cell.textContent = '';
+        cell.classList.remove('taken', 'x', 'o', 'winner');
+      });
+    }
+
+    // Event listeners
+    cells.forEach(cell => cell.addEventListener('click', handleClick));
+    restartBtn.addEventListener('click', restartGame);
+  </script>
+</body>
+</html>

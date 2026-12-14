@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tic Tac Toe</title>
+  <title>Ohio State vs Michigan - Tic Tac Toe</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,9 +12,9 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, #1a0508 0%, #2b0a10 40%, #BA0C2F 100%);
+      color: #f1f5f9;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -24,57 +24,97 @@
     }
 
     h1 {
-      margin-bottom: 12px;
-      font-size: 2rem;
+      font-size: 1.9rem;
+      margin-bottom: 6px;
       letter-spacing: 1px;
+      text-align: center;
+      color: #ba0c2f;
+      text-shadow: 0 0 12px rgba(186, 12, 47, 0.4);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #a7a9ac;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    #countdown {
+      background: rgba(186, 12, 47, 0.15);
+      border: 1px solid #ba0c2f;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin-bottom: 22px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+      min-width: 280px;
     }
 
     #status {
-      margin-bottom: 24px;
       font-size: 1.25rem;
-      font-weight: 500;
+      font-weight: 600;
+      margin-bottom: 22px;
       min-height: 32px;
       text-align: center;
     }
 
     .board {
       display: grid;
-      grid-template-columns: repeat(3, 100px);
-      grid-template-rows: repeat(3, 100px);
-      gap: 10px;
+      grid-template-columns: repeat(3, 105px);
+      grid-template-rows: repeat(3, 105px);
+      gap: 12px;
       margin-bottom: 28px;
     }
 
     .cell {
-      background: #1e293b;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      font-size: 2.8rem;
-      font-weight: 700;
-      color: #f8fafc;
+      background: #898c91;
+      border: 3px solid #4b5563;
+      border-radius: 14px;
+      font-size: 3.4rem;
+      font-weight: 800;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       transition: background 0.15s, transform 0.1s;
       user-select: none;
+      position: relative;
     }
 
     .cell:hover:not(.taken) {
       background: #334155;
-      transform: scale(1.03);
+      transform: scale(1.04);
     }
 
     .cell.taken {
       cursor: default;
     }
 
-    .cell.x {
-      color: #38bdf8; /* light blue */
+    /* Ohio State O */
+    .cell.ohio {
+      color: #ba0c2f;
+      font-size: 3.8rem;
+      text-shadow: 0 0 8px rgba(186, 12, 47, 0.5);
     }
 
-    .cell.o {
-      color: #f472b6; /* pink */
+    /* Michigan M with red X */
+    .cell.michigan {
+      color: #00274C;
+      font-size: 3.3rem;
+    }
+
+    .cell.michigan::after {
+      content: "✕";
+      position: absolute;
+      font-size: 4rem;
+      color: #dc2626;
+      font-weight: 900;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      line-height: 1;
     }
 
     .cell.winner {
@@ -83,25 +123,34 @@
     }
 
     button {
-      background: #3b82f6;
+      background: #ba0c2f;
       color: white;
       border: none;
-      padding: 12px 28px;
-      font-size: 1rem;
-      font-weight: 600;
-      border-radius: 8px;
+      padding: 13px 32px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: 10px;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, transform 0.1s;
     }
 
     button:hover {
-      background: #2563eb;
+      background: #9f0a28;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <h1>Tic Tac Toe</h1>
-  <div id="status">Your turn — pick a spot</div>
+  <h1>OHIO STATE vs MICHIGAN</h1>
+  <div class="subtitle">The Game • Tic Tac Toe Edition</div>
+
+  <div id="countdown">Loading countdown...</div>
+
+  <div id="status">Your turn — Go Bucks! Pick a spot</div>
 
   <div class="board" id="board">
     <div class="cell" data-index="0"></div>
@@ -121,20 +170,44 @@
     const cells = document.querySelectorAll('.cell');
     const statusEl = document.getElementById('status');
     const restartBtn = document.getElementById('restart');
+    const countdownEl = document.getElementById('countdown');
 
     let board = Array(9).fill(null);
     let gameOver = false;
 
+    // Next estimated Michigan-Ohio State game (late November 2027)
+    const nextGameDate = new Date('2027-11-27T12:00:00-05:00'); // Noon ET
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = nextGameDate - now;
+
+      if (diff <= 0) {
+        countdownEl.textContent = "THE GAME IS HERE!";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      countdownEl.textContent = `Next Game: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
     const winPatterns = [
-      [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
-      [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
-      [0, 4, 8], [2, 4, 6]             // diagonals
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
     ];
 
     function checkWinner() {
       for (const [a, b, c] of winPatterns) {
         if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-          return board[a]; // 'X' or 'O'
+          return board[a];
         }
       }
       return null;
@@ -160,25 +233,59 @@
       statusEl.textContent = message;
     }
 
+    // Simple but better AI
+    function getBestMove() {
+      // 1. Win if possible
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === null) {
+          board[i] = 'M';
+          if (checkWinner() === 'M') {
+            board[i] = null;
+            return i;
+          }
+          board[i] = null;
+        }
+      }
+
+      // 2. Block player win
+      for (let i = 0; i < 9; i++) {
+        if (board[i] === null) {
+          board[i] = 'O';
+          if (checkWinner() === 'O') {
+            board[i] = null;
+            return i;
+          }
+          board[i] = null;
+        }
+      }
+
+      // 3. Take center
+      if (board[4] === null) return 4;
+
+      // 4. Take a corner
+      const corners = [0, 2, 6, 8];
+      const availableCorners = corners.filter(i => board[i] === null);
+      if (availableCorners.length > 0) {
+        return availableCorners[Math.floor(Math.random() * availableCorners.length)];
+      }
+
+      // 5. Random empty
+      const empty = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+      return empty[Math.floor(Math.random() * empty.length)];
+    }
+
     function computerMove() {
       if (gameOver) return;
 
-      // Simple AI: pick a random empty cell
-      const emptyIndexes = board
-        .map((val, idx) => val === null ? idx : null)
-        .filter(idx => idx !== null);
-
-      if (emptyIndexes.length === 0) return;
-
-      const choice = emptyIndexes[Math.floor(Math.random() * emptyIndexes.length)];
-      board[choice] = 'O';
-      cells[choice].textContent = 'O';
-      cells[choice].classList.add('taken', 'o');
+      const choice = getBestMove();
+      board[choice] = 'M';
+      cells[choice].textContent = 'M';
+      cells[choice].classList.add('taken', 'michigan');
 
       const winner = checkWinner();
       if (winner) {
         highlightWinner(winner);
-        endGame(winner === 'X' ? 'You win!' : 'Computer wins!');
+        endGame(winner === 'O' ? 'OHIO STATE WINS! 🌰' : 'Michigan wins... that side.');
         return;
       }
 
@@ -187,7 +294,7 @@
         return;
       }
 
-      statusEl.textContent = 'Your turn — pick a spot';
+      statusEl.textContent = 'Your turn — Go Bucks! Pick a spot';
     }
 
     function handleClick(e) {
@@ -195,15 +302,15 @@
 
       if (gameOver || board[index] !== null) return;
 
-      // Player move
-      board[index] = 'X';
-      e.target.textContent = 'X';
-      e.target.classList.add('taken', 'x');
+      // Player (Ohio State)
+      board[index] = 'O';
+      e.target.textContent = 'O';
+      e.target.classList.add('taken', 'ohio');
 
       const winner = checkWinner();
       if (winner) {
         highlightWinner(winner);
-        endGame('You win!');
+        endGame('OHIO STATE WINS! 🌰');
         return;
       }
 
@@ -212,23 +319,21 @@
         return;
       }
 
-      statusEl.textContent = 'Computer is thinking...';
-      // Small delay so it feels more natural
+      statusEl.textContent = 'Michigan is thinking...';
       setTimeout(computerMove, 450);
     }
 
     function restartGame() {
       board = Array(9).fill(null);
       gameOver = false;
-      statusEl.textContent = 'Your turn — pick a spot';
+      statusEl.textContent = 'Your turn — Go Bucks! Pick a spot';
 
       cells.forEach(cell => {
         cell.textContent = '';
-        cell.classList.remove('taken', 'x', 'o', 'winner');
+        cell.classList.remove('taken', 'ohio', 'michigan', 'winner');
       });
     }
 
-    // Event listeners
     cells.forEach(cell => cell.addEventListener('click', handleClick));
     restartBtn.addEventListener('click', restartGame);
   </script>
